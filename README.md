@@ -1,4 +1,4 @@
-# LEAD: a leakage-free framework for adapting retinal foundation models to Alzheimer's disease detection from OCT
+# LEAD: A Data-Efficient Framework for Adapting Retinal Foundation Models to Alzheimer's Disease Detection from OCT
 
 Code, patient-disjoint split definitions, prediction files and result tables for the LEAD manuscript.
 Every result in the paper can be recomputed from the prediction and score files in `data/predictions/` without a GPU.
@@ -10,19 +10,19 @@ Result tables for the robustness analyses are also given in `results/robustness/
 ## Folders
 | Folder | Contents |
 |---|---|
-| `1_synthetic_generation/` | VAE code (`models/`, `losses/`, `utils/`), VAE training, synthetic image generation, intensity rescaling, quality audit, and the leakage-free per-split generators |
+| `1_synthetic_generation/` | VAE code (`models/`, `losses/`, `utils/`), VAE training, synthetic image generation, intensity rescaling, quality audit, and split-restricted |
 | `2_eyeclip_adaptation/` | EyeCLIP features, CLAHE, the ten adaptation methods, threshold choice, real-anchored score standardisation, slice and patient level evaluation |
 | `3_robustness_generalisation/` | CLAHE settings, all-patient cross-validation, second dataset (OCTDL), linear probe, second encoder (RETFound), label efficiency, set-up checks |
 | `data/splits/` | `split_seed0.csv` to `split_seed4.csv`: split_seed, set (train/val), class (AD/CO), patient_id, file. `all_splits.csv` joins them |
 | `data/predictions/` | Validation scores and thresholds for every method, input, split and seed |
 | `results/` | Metric tables produced from the prediction files |
 
-## How leakage is prevented
+## How patient-level leakage is controlled
 * Splits are made by patient identity. `final_unified_eval.py` stops with an error if any patient is in both training and validation.
 * The decision threshold is chosen on out-of-fold scores from five inner folds, grouped by patient, on the training patients only. It is then applied unchanged to validation.
 * Scores are standardised with statistics of the real training images of each fit (real-anchored standardisation), never with validation data.
 * CLAHE is applied to each image on its own and has no fitted parameters. EyeCLIP and RETFound stay frozen.
-* No hyperparameter was tuned on validation patients.
+* No systematic hyperparameter search was conducted for the ten primary methods. The linear-probe regularisation was chosen by patient-grouped inner cross-validation on training patients only. Some fixed settings were informed by earlier exploratory work on the same 28 participants.
 
 ## Prediction files (`data/predictions/`)
 | File | Contents | Paper item |
@@ -57,7 +57,7 @@ Columns: run_time, method, preproc, dosage, split, seed, slice_id, patient_id, c
 | Table 4 (quality audit) | `compute_batch2_fid.py`, `check_batch2_class_correlation.py`, `audit_existing_synthetic.py` |
 | Supplementary Figure S1 | `1_synthetic_generation/fig2_real_vs_synthetic.py`, `batch2_pearsonr_scatter_pairs.py` |
 | Table 5, original pool; Supplementary Table S3 | `2_eyeclip_adaptation/final_synthetic_all_methods.py`, then `analyze_predictions.py` |
-| Table 5, leakage-free pools | `1_synthetic_generation/exp_H_vae_per_split.py` (near-copy), `exp_H2_regenerate.py` (new-image), `audit_existing_synthetic.py --leakfree`, then `final_synthetic_all_methods.py --pool ...` |
+| Table 5,split-restricted | `1_synthetic_generation/exp_H_vae_per_split.py` (near-copy), `exp_H2_regenerate.py` (new-image), `audit_existing_synthetic.py --leakfree`, then `final_synthetic_all_methods.py --pool ...` |
 | Table 6, Figure 5 | `final_synthetic_dosage.py` (real-anchored), `final_synthetic_dosage_pooled_rule.py` (pooled), `plot_standardisation.py` |
 
 ## Synthetic pool used by each prediction file
@@ -65,7 +65,7 @@ Columns: run_time, method, preproc, dosage, split, seed, slice_id, patient_id, c
 
     # original pool (Table 5, Supplementary Table S3)
     python final_synthetic_all_methods.py --pool "~/Gem Synthetic code/synthetic_dataset_v8_batch2_rescaled" --out predictions_synth_batch2.csv
-    # leakage-free pools (Table 5)
+    #split-restricted (Table 5)
     python final_synthetic_all_methods.py --pool "~/Gem Synthetic code/synthetic_leakfree_split{split}_rescaled" --out predictions_synth_leakfree_nearcopy.csv
     python final_synthetic_all_methods.py --pool "~/Gem Synthetic code/synthetic_leakfree_v2_split{split}_rescaled" --out predictions_synth_leakfree_newimage.csv
 
@@ -86,7 +86,7 @@ Experiments ran on one NVIDIA A100 (40 GB). `requirements.txt` lists the main pa
 
 ## Note on the synthetic images
 * **Original pool.** The first VAE was trained on images of all 28 patients, so its synthetic images drew on every validation patient. Intensity rescaling for this pool used one fixed training set (197 B-scans, 20 patients) that contains 5 to 7 of the 8 validation patients of each split (`data/checks.md`). Results with this pool are therefore an optimistic test of augmentation.
-* **Leakage-free pools.** For each split, a new VAE with the same architecture was trained on the 20 training patients only, and its images were rescaled with the statistics of those training images. Two sampling settings were used (near-copy and new-image). Validation patients were never used.
+* **Split-restricted pools..** For each split, a new VAE with the same architecture was trained on the 20 training patients only, and its images were rescaled with the statistics of those training images. Two sampling settings were used (near-copy and new-image). Validation patients were not used to train the generators or to compute the rescaling statistics. The noise level of the new-image setting was chosen on split 0 from image similarity to validation B-scans, without labels or classification results, so these pools are not fully independent of validation data.
 * Neither pool gave a consistent gain over real images only (Table 5).
 * Real-image results (Tables 2 and 3) use no synthetic images and are not affected by either point.
 
