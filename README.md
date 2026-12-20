@@ -91,4 +91,4 @@ Experiments ran on one NVIDIA A100 (40 GB). `requirements.txt` lists the main pa
 * Real-image results (Tables 2 and 3) use no synthetic images and are not affected by either point.
 * - **Inner folds.** The same synthetic images of a split are added to every inner fold used to choose the threshold (`evaluate_aug` in `final_synthetic_dosage.py`). Each split-restricted generator was trained on all 20 training patients, so the inner hold-out patients were seen by the generator. This can affect the threshold, not the AUC on the validation patients.
 
-**AI assistance.** Claude (Anthropic) was used to help write and debug parts of the analysis code. The authors reviewed and verified all code and results.
+**AI assistance.** Claude (Anthropic) was used to help write and debug parts of the analysis code. The authors reviewed and verified all code, results, and take full responsibility for the content.
