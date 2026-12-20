@@ -89,5 +89,6 @@ Experiments ran on one NVIDIA A100 (40 GB). `requirements.txt` lists the main pa
 * **Split-restricted pools..** For each split, a new VAE with the same architecture was trained on the 20 training patients only, and its images were rescaled with the statistics of those training images. Two sampling settings were used (near-copy and new-image). Validation patients were not used to train the generators or to compute the rescaling statistics. The noise level of the new-image setting was chosen on split 0 from image similarity to validation B-scans, without labels or classification results, so these pools are not fully independent of validation data.
 * Neither pool gave a consistent gain over real images only (Table 5).
 * Real-image results (Tables 2 and 3) use no synthetic images and are not affected by either point.
+* - **Inner folds.** The same synthetic images of a split are added to every inner fold used to choose the threshold (`evaluate_aug` in `final_synthetic_dosage.py`). Each split-restricted generator was trained on all 20 training patients, so the inner hold-out patients were seen by the generator. This can affect the threshold, not the AUC on the validation patients.
 
 **AI assistance.** Claude (Anthropic) was used to help write and debug parts of the analysis code. The authors reviewed and verified all code and results.
