@@ -446,7 +446,7 @@ def make_figures(df, best, out):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    plt.rcParams.update({"font.family": "DejaVu Sans", "figure.facecolor": SURFACE, "savefig.facecolor": SURFACE})
+    plt.rcParams.update({"pdf.fonttype": 42, "font.family": "DejaVu Sans", "figure.facecolor": SURFACE, "savefig.facecolor": SURFACE})
 
     fig, axs = plt.subplots(2, 2, figsize=(6.85, 6.5))
     plot_roc(axs[0, 0], df, best, "slice", "(a)")
