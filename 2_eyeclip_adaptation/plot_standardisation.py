@@ -2,7 +2,7 @@
 pooled vs real-only score standardisation (TaskRes+SAM, CLAHE)."""
 import os, sys
 import numpy as np, pandas as pd, matplotlib
-matplotlib.use("Agg"); import matplotlib.pyplot as plt
+matplotlib.use("Agg"); import matplotlib.pyplot as plt; plt.rcParams.update({"pdf.fonttype": 42}); plt.rcParams.update({"pdf.fonttype": 42}); plt.rcParams.update({"pdf.fonttype": 42})
 
 REPO = os.path.expanduser(sys.argv[1] if len(sys.argv) > 1 else "..")
 FILES = {"Pooled standardisation": f"{REPO}/data/predictions/predictions_dosage_batch2_pooled.csv",
@@ -40,7 +40,7 @@ print(T.round(3).to_string(index=False))
 T.round(4).to_csv(OUT + "_summary.csv", index=False)
 
 panels = [("No synthetic", "original", 0), ("+500 unrescaled", "original", 500), ("+500 rescaled", "rescaled", 500)]
-fig, axs = plt.subplots(2, 3, figsize=(10, 5.4), sharey=True)
+fig, axs = plt.subplots(2, 3, figsize=(6.85, 4.4), sharey=True)
 allm = np.concatenate([d.margin.values for d in D.values()])
 lo, hi = np.percentile(allm, [0.5, 97.5]); lo, hi = min(lo, -0.2), max(hi, 0.3)
 bins = np.linspace(lo, hi, 46)
@@ -60,7 +60,7 @@ for i, (rule, d) in enumerate(D.items()):
         r = T[(T.rule == rule.split()[0]) & (T.method == f"TaskRes+SAM [{pool} pool]") & (T.dose == dose)].iloc[0]
         ax.text(0.98, 0.97, f"AUC {r.AUC:.3f}\nAD called AD {100*r.AD_called_AD:.0f}%\nCO called AD {100*r.CO_called_AD:.0f}%\n"
                 f"collapsed {int(r.collapsed)}/{int(r.runs)}", transform=ax.transAxes, va="top", ha="right", fontsize=7.5, color="#333333", bbox=dict(facecolor="white", edgecolor="none", alpha=0.9, pad=2))
-        ax.set_title(f"({next(letters)}) {rule}, {title}", loc="left", fontsize=8.5)
+        ax.set_title(f"({next(letters)})", loc="left", fontsize=8.5)
         for s in ("top", "right"): ax.spines[s].set_visible(False)
         ax.spines["left"].set_color("#999999"); ax.spines["bottom"].set_color("#999999")
         ax.tick_params(colors="#555555", labelsize=7.5)
