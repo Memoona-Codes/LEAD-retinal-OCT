@@ -1,4 +1,4 @@
-"""Experiment H2: regenerate leakage-free synthetic images that are NEW scans, not near-copies.
+"""Experiment H2: regenerate split-restricted synthetic images that are NEW scans, not near-copies.
 
 Why: the exp_H images (per-split VAE, w ~ U(0, 1), jitter 0.2) were near-reconstructions of single
 training scans (NN-SSIM 0.85 to 0.90; top Pearson pairs r = 0.94 to 0.995). This script reuses the
