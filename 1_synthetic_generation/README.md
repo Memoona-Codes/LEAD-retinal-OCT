@@ -10,7 +10,7 @@ Run from the data root (the folder that holds the image folders).
 | 4 | `compute_batch2_fid.py`, `check_batch2_class_correlation.py`, `audit_existing_synthetic.py` | FID, nearest-neighbour SSIM and L2, label check (Table 4) |
 | 5 | `fig2_real_vs_synthetic.py`, `batch2_pearsonr_scatter_pairs.py`, `plot_pixel_histograms.py` | Supplementary Figure S1 and audit figures |
 
-## Leakage-free pools (one generator per split, training patients only)
+## Split-restricted pools (one generator per split, training patients only)
 | Step | Script | Output |
 |---|---|---|
 | 1 | `exp_H_vae_per_split.py` | One VAE per split trained on its 20 training patients (15% held out to choose the epoch); near-copy pool (original sampling), rescaled to the split's training images |
@@ -18,4 +18,4 @@ Run from the data root (the folder that holds the image folders).
 | 3 | `audit_existing_synthetic.py --leakfree --lf-name <pool>` | Audit against each split's training images |
 | 4 | `../2_eyeclip_adaptation/final_synthetic_all_methods.py --pool "<pool>_split{split}_rescaled"` | Prediction files `predictions_synth_leakfree_*.csv` |
 
-Validation patients are never read by any script in this section.
+The generators and the rescaling statistics use training patients only. The noise level of the new-image pool (--sigma 1) was chosen on split 0 from image similarity to validation B-scans, without labels or classification results, so these pools are not fully independent of validation data.
