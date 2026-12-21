@@ -448,7 +448,7 @@ def make_figures(df, best, out):
     import matplotlib.pyplot as plt
     plt.rcParams.update({"font.family": "DejaVu Sans", "figure.facecolor": SURFACE, "savefig.facecolor": SURFACE})
 
-    fig, axs = plt.subplots(2, 2, figsize=(8.6, 8.2))
+    fig, axs = plt.subplots(2, 2, figsize=(6.85, 6.5))
     plot_roc(axs[0, 0], df, best, "slice", "(a)")
     plot_roc(axs[0, 1], df, best, "patient", f"(b) Patient level: {best}")
     n_splits = df.split.nunique()
