@@ -1,4 +1,6 @@
 # Changelog
+## v2.1.1 (21 December 2026)
+- make_clahe_figure.py now writes the vector Figure 2 (letters-only panels, 174 mm, embedded fonts). No other change.
 ## v2.1.0 (21 December 2026)
 - README aligned with the manuscript: split-restricted pools, softened claims on hyperparameters and validation data, note on shared synthetic pools in the inner folds.
 - Figures 3 to 5 regenerated as vector PDFs with letters-only panel labels; added plot_label_efficiency.py.
