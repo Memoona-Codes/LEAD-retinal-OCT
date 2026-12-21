@@ -2,7 +2,7 @@
 pooled vs real-only score standardisation (TaskRes+SAM, CLAHE)."""
 import os, sys
 import numpy as np, pandas as pd, matplotlib
-matplotlib.use("Agg"); import matplotlib.pyplot as plt; plt.rcParams.update({"pdf.fonttype": 42}); plt.rcParams.update({"pdf.fonttype": 42}); plt.rcParams.update({"pdf.fonttype": 42})
+matplotlib.use("Agg"); import matplotlib.pyplot as plt; plt.rcParams.update({"pdf.fonttype": 42})
 
 REPO = os.path.expanduser(sys.argv[1] if len(sys.argv) > 1 else "..")
 FILES = {"Pooled standardisation": f"{REPO}/data/predictions/predictions_dosage_batch2_pooled.csv",
