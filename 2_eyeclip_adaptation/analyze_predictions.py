@@ -52,7 +52,7 @@ C_RAW = "#eb6834"     # categorical slot 2
 INK = "#0b0b0b"
 INK2 = "#52514e"
 GRID = "#e4e3df"
-SURFACE = "#fcfcfb"
+SURFACE = "#ffffff"
 
 METRICS_SLICE = ["AUC", "AUPR", "Acc", "BalAcc", "F1", "Sens", "Spec", "PPV", "NPV", "MCC", "ECE"]
 METRICS_PAT = ["AUC", "AUPR", "Acc", "BalAcc", "F1", "Sens", "Spec", "PPV", "NPV", "MCC"]
@@ -449,7 +449,7 @@ def make_figures(df, best, out):
     plt.rcParams.update({"font.family": "DejaVu Sans", "figure.facecolor": SURFACE, "savefig.facecolor": SURFACE})
 
     fig, axs = plt.subplots(2, 2, figsize=(8.6, 8.2))
-    plot_roc(axs[0, 0], df, best, "slice", f"(a) Slice level: {best}")
+    plot_roc(axs[0, 0], df, best, "slice", "(a)")
     plot_roc(axs[0, 1], df, best, "patient", f"(b) Patient level: {best}")
     n_splits = df.split.nunique()
     plot_cm(axs[1, 0], confusion(slice_calls(df, best, "clahe")), f"(c) Slices, CLAHE ({n_splits} splits)")
