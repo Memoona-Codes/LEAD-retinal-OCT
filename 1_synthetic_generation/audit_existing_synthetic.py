@@ -236,7 +236,7 @@ def main():
     ap.add_argument("--quick", action="store_true", help="100 synthetic images per pool/class, 200 diversity pairs")
     ap.add_argument("--out", default="synth_audit")
     ap.add_argument("--leakfree", action="store_true",
-                    help="audit the per-split leakage-free VAE pools (exp_H) instead of the paper's pools")
+                    help="audit the split-restricted VAE pools (exp_H) instead of the paper's pools")
     ap.add_argument("--lf-name", default="synthetic_leakfree",
                     help="pool prefix used with --leakfree (synthetic_leakfree_v2 for exp_H2)")
     a = ap.parse_args()
