@@ -1,4 +1,4 @@
-"""Experiment H (step 5): leakage-free synthetic images. One VAE per patient-disjoint split, trained on that
+"""Experiment H (step 5): split-restricted synthetic images. One VAE per patient-disjoint split, trained on that
 split's 20 training patients only, then the same generation, rescaling and audit as the paper.
 
 Everything copies the original pipeline (1_synthetic_generation/):
