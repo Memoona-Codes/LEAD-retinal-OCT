@@ -3,14 +3,14 @@
 Code, patient-disjoint split definitions, prediction files and result tables for the LEAD manuscript.
 Every result in the paper can be recomputed from the prediction and score files in `data/predictions/` without a GPU.
 
-**Current version: v2.0.1** (2 November 2026). See `CHANGELOG.md`.
+**Current version: v2.1.0** (21 December 2026). See `CHANGELOG.md`.
 
 Result tables for the robustness analyses are also given in `results/robustness/`.
 
 ## Folders
 | Folder | Contents |
 |---|---|
-| `1_synthetic_generation/` | VAE code (`models/`, `losses/`, `utils/`), VAE training, synthetic image generation, intensity rescaling, quality audit, and split-restricted |
+| `1_synthetic_generation/` | VAE code (`models/`, `losses/`, `utils/`), VAE training, synthetic image generation, intensity rescaling, quality audit, and split-restricted generators |
 | `2_eyeclip_adaptation/` | EyeCLIP features, CLAHE, the ten adaptation methods, threshold choice, real-anchored score standardisation, slice and patient level evaluation |
 | `3_robustness_generalisation/` | CLAHE settings, all-patient cross-validation, second dataset (OCTDL), linear probe, second encoder (RETFound), label efficiency, set-up checks |
 | `data/splits/` | `split_seed0.csv` to `split_seed4.csv`: split_seed, set (train/val), class (AD/CO), patient_id, file. `all_splits.csv` joins them |
@@ -50,14 +50,14 @@ Columns: run_time, method, preproc, dosage, split, seed, slice_id, patient_id, c
 | Linear-probe rows (Tables 2 and 3) | `3_robustness_generalisation/exp_D_linear_probe.py` (`--design main` and `--design grouped`) |
 | Table 3, OCTDL rows; per-disease results (Section 3.3) | `3_robustness_generalisation/exp_C_octdl_clahe.py`, `exp_C2_per_disease.py` |
 | Table 3, RETFound rows | `3_robustness_generalisation/exp_E_retfound_clahe.py` |
-| Figure 4 (label efficiency) | `3_robustness_generalisation/exp_G_label_efficiency.py` |
+| Figure 4 (label efficiency) | `3_robustness_generalisation/exp_G_label_efficiency.py`, then `3_robustness_generalisation/plot_label_efficiency.py` |
 | CLAHE settings (Section 3.2) | `3_robustness_generalisation/exp_A_clahe_sensitivity.py`, `exp_summary.py` |
 | Crop-height check (Section 3.2) | `3_robustness_generalisation/exp_F_crop_height.py` |
 | Supplementary Table S1 (VAE) | `1_synthetic_generation/train_v8_vae.py` |
 | Table 4 (quality audit) | `compute_batch2_fid.py`, `check_batch2_class_correlation.py`, `audit_existing_synthetic.py` |
 | Supplementary Figure S1 | `1_synthetic_generation/fig2_real_vs_synthetic.py`, `batch2_pearsonr_scatter_pairs.py` |
 | Table 5, original pool; Supplementary Table S3 | `2_eyeclip_adaptation/final_synthetic_all_methods.py`, then `analyze_predictions.py` |
-| Table 5,split-restricted | `1_synthetic_generation/exp_H_vae_per_split.py` (near-copy), `exp_H2_regenerate.py` (new-image), `audit_existing_synthetic.py --leakfree`, then `final_synthetic_all_methods.py --pool ...` |
+| Table 5, split-restricted pools | `1_synthetic_generation/exp_H_vae_per_split.py` (near-copy), `exp_H2_regenerate.py` (new-image), `audit_existing_synthetic.py --leakfree`, then `final_synthetic_all_methods.py --pool ...` |
 | Table 6, Figure 5 | `final_synthetic_dosage.py` (real-anchored), `final_synthetic_dosage_pooled_rule.py` (pooled), `plot_standardisation.py` |
 
 ## Synthetic pool used by each prediction file
@@ -65,7 +65,7 @@ Columns: run_time, method, preproc, dosage, split, seed, slice_id, patient_id, c
 
     # original pool (Table 5, Supplementary Table S3)
     python final_synthetic_all_methods.py --pool "~/Gem Synthetic code/synthetic_dataset_v8_batch2_rescaled" --out predictions_synth_batch2.csv
-    #split-restricted (Table 5)
+    # split-restricted pools (Table 5)
     python final_synthetic_all_methods.py --pool "~/Gem Synthetic code/synthetic_leakfree_split{split}_rescaled" --out predictions_synth_leakfree_nearcopy.csv
     python final_synthetic_all_methods.py --pool "~/Gem Synthetic code/synthetic_leakfree_v2_split{split}_rescaled" --out predictions_synth_leakfree_newimage.csv
 
@@ -86,9 +86,9 @@ Experiments ran on one NVIDIA A100 (40 GB). `requirements.txt` lists the main pa
 
 ## Note on the synthetic images
 * **Original pool.** The first VAE was trained on images of all 28 patients, so its synthetic images drew on every validation patient. Intensity rescaling for this pool used one fixed training set (197 B-scans, 20 patients) that contains 5 to 7 of the 8 validation patients of each split (`data/checks.md`). Results with this pool are therefore an optimistic test of augmentation.
-* **Split-restricted pools..** For each split, a new VAE with the same architecture was trained on the 20 training patients only, and its images were rescaled with the statistics of those training images. Two sampling settings were used (near-copy and new-image). Validation patients were not used to train the generators or to compute the rescaling statistics. The noise level of the new-image setting was chosen on split 0 from image similarity to validation B-scans, without labels or classification results, so these pools are not fully independent of validation data.
+* **Split-restricted pools.** For each split, a new VAE with the same architecture was trained on the 20 training patients only, and its images were rescaled with the statistics of those training images. Two sampling settings were used (near-copy and new-image). Validation patients were not used to train the generators or to compute the rescaling statistics. The noise level of the new-image setting was chosen on split 0 from image similarity to validation B-scans, without labels or classification results, so these pools are not fully independent of validation data.
 * Neither pool gave a consistent gain over real images only (Table 5).
 * Real-image results (Tables 2 and 3) use no synthetic images and are not affected by either point.
-* - **Inner folds.** The same synthetic images of a split are added to every inner fold used to choose the threshold (`evaluate_aug` in `final_synthetic_dosage.py`). Each split-restricted generator was trained on all 20 training patients, so the inner hold-out patients were seen by the generator. This can affect the threshold, not the AUC on the validation patients.
-
+* - **Inner folds.** The same synthetic images of a split are added to every inner fold used to choose the threshold (`evaluate_aug` in `final_synthetic_dosage.py`). Each split-restricted generator was trained on all 20 training patients, so the inner hold-out patients were seen by the generator. This can affect the threshold and threshold-dependent metrics, not the AUC on the validation patients.
+  - 
 **AI assistance.** Claude (Anthropic) was used to help write and debug parts of the analysis code. The authors reviewed and verified all code, results, and take full responsibility for the content.
