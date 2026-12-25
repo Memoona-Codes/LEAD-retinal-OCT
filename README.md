@@ -3,7 +3,7 @@
 Code, patient-disjoint split definitions, prediction files and result tables for the LEAD manuscript.
 Every result in the paper can be recomputed from the prediction and score files in `data/predictions/` without a GPU.
 
-**Current version: v2.1.1** (21 December 2026). See `CHANGELOG.md`.
+**Current version: v2.1.2** (25 December 2026). See `CHANGELOG.md`.
 
 Result tables for the robustness analyses are also given in `results/robustness/`.
 
